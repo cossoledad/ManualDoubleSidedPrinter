@@ -15,6 +15,8 @@ WizardStyle=modern
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 SetupIconFile=..\Assets\app.ico
+WizardImageFile=..\Assets\setup-wizard.png
+WizardSmallImageFile=..\web\public\app-icon.png
 UninstallDisplayIcon={app}\{#MyAppExeName}
 
 [Files]

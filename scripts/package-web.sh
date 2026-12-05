@@ -25,6 +25,7 @@ cp "$temp/$node_release/LICENSE" "$stage/NODE-LICENSE"
 cp "$root/web/duplex.mjs" "$root/web/jobs.mjs" "$root/web/printing.mjs" "$root/web/server.mjs" \
   "$root/web/mdsprinter-web.service" "$root/web/README.md" "$stage/"
 cp -R "$root/web/public" "$stage/public"
+install -m 644 "$root/Assets/app.ico" "$stage/public/favicon.ico"
 if [ "$(uname -m)" = aarch64 ]; then
   "$stage/bin/node" --version
   "$stage/bin/node" --check "$stage/server.mjs"

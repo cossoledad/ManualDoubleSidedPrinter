@@ -12,6 +12,8 @@ const assetTypes = new Map([
   ['/app.mjs', ['app.mjs', 'text/javascript; charset=utf-8']],
   ['/viewport.mjs', ['viewport.mjs', 'text/javascript; charset=utf-8']],
   ['/style.css', ['style.css', 'text/css; charset=utf-8']],
+  ['/app-icon.png', ['app-icon.png', 'image/png']],
+  ['/favicon.ico', ['favicon.ico', 'image/vnd.microsoft.icon']],
 ]);
 const securityHeaders = {
   'content-security-policy': "default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'",
@@ -89,7 +91,11 @@ export async function createApplication({ root, printer = '', hostname = '', bac
       const { method } = request;
       if (method === 'GET' && assetTypes.has(pathname)) {
         const [file, type] = assetTypes.get(pathname);
-        return send(response, 200, await readFile(new URL(`./public/${file}`, import.meta.url)), type);
+        const data = await readFile(new URL(`./public/${file}`, import.meta.url)).catch((error) => {
+          if (file !== 'favicon.ico' || error.code !== 'ENOENT') throw error;
+          return readFile(new URL('../Assets/app.ico', import.meta.url));
+        });
+        return send(response, 200, data, type);
       }
       if (method === 'GET' && pathname === '/api/config') {
         return send(response, 200, { ...await discover(), activeJobs: jobs.activeJobs, maxUploadMiB: maxPdf / 1024 ** 2 });

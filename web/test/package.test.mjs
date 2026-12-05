@@ -34,6 +34,12 @@ test('packaged ARM64 runtime serves the site, PDF previews and simulation over H
   const root = `http://127.0.0.1:${port}`;
   const command = { 'X-MDS-Request': '1' };
   assert.match(await (await fetch(root)).text(), /<title>MDSPrinter<\/title>/);
+  const favicon = await fetch(`${root}/favicon.ico`);
+  assert.equal(favicon.status, 200);
+  assert.equal(Buffer.from(await favicon.arrayBuffer()).subarray(0, 4).toString('hex'), '00000100');
+  const touchIcon = await fetch(`${root}/app-icon.png`);
+  assert.equal(touchIcon.status, 200);
+  assert.equal(Buffer.from(await touchIcon.arrayBuffer()).subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
   const uploaded = await fetch(`${root}/api/jobs`, {
     method: 'POST', body: numberedPdf(5), headers: { ...command, 'Content-Type': 'application/pdf' },
   });

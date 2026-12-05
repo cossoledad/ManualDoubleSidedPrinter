@@ -65,7 +65,16 @@ test('upload, preview, simulated and real passes, duplicate requests, recovery a
   const options = { root, printer: 'queue', backend };
   let app = await createApplication(options);
   const upload = () => request(app, '/api/jobs', pdf, { 'x-file-name': encodeURIComponent('测试.pdf') });
-  assert.equal((await request(app, '/')).status, 200);
+  const home = await request(app, '/');
+  assert.equal(home.status, 200);
+  assert.match(home.body.toString(), /rel="icon" href="\/favicon\.ico"/);
+  assert.match(home.body.toString(), /rel="apple-touch-icon" href="\/app-icon\.png"/);
+  const favicon = await request(app, '/favicon.ico');
+  assert.equal(favicon.headers['content-type'], 'image/vnd.microsoft.icon');
+  assert.deepEqual(favicon.body, await readFile(new URL('../../Assets/app.ico', import.meta.url)));
+  const touchIcon = await request(app, '/app-icon.png');
+  assert.equal(touchIcon.headers['content-type'], 'image/png');
+  assert.deepEqual(touchIcon.body, await readFile(new URL('../public/app-icon.png', import.meta.url)));
   assert.equal((await request(app, '/viewport.mjs')).status, 200);
   assert.equal((await request(app, '/api/config')).body.defaultPrinter, 'queue');
   assert.equal((await request(app, '/api/config', undefined, { host: 'unapproved.example:30128' })).status, 403);
